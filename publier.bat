@@ -7,7 +7,7 @@ powershell -NoProfile -Command "$p=(Resolve-Path 'sw.js').Path; $c=[IO.File]::Re
 if errorlevel 1 (pause & exit /b 1)
 git add -A
 git commit -m "Mise a jour %date% %time:~0,5%"
-git push
+git push -u origin main
 if errorlevel 1 (echo Echec de l'envoi vers GitHub. & pause & exit /b 1)
 echo.
 echo Publie. Le site se met a jour en 1 a 2 minutes, puis le telephone au prochain lancement.
