@@ -19,6 +19,7 @@ const DESSINS = (() => {
     sport_marche: tete(26, 9) + "M25 14l-3 10l5 5v11M22 24l-4 15M24 16l6 5M24 16l-6 5",
     sport_doux: tete(24, 10) + "M24 14v14M24 18l-8 -7M24 18l8 -7M24 28l-6 12M24 28l6 12",
     sport_intense: tete(31, 9) + "M29 14l-6 10l6 5l-3 11M23 24l-8 3M28 16l8 4M29 29l8 3M6 20h6M4 26h6",
+    kine_fait: tete(9, 31) + "M14 34h14l10 -16M28 34l6 -5l5 5M6 41h36",
     alcool_aucun: "M17 8h14l-1 13a6 6 0 0 1 -12 0zM24 27v12M17 39h14M9 9l30 30",
     alcool_un_deux: "M17 8h14l-1 13a6 6 0 0 1 -12 0zM24 27v12M17 39h14M18.5 17h11",
     alcool_plus: "M9 10h12l-1 11a5 5 0 0 1 -10 0zM15 26v10M10 36h10M27 10h12l-1 11a5 5 0 0 1 -10 0zM33 26v10M28 36h10M10.5 16h9M28.5 16h9",

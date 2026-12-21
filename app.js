@@ -56,7 +56,8 @@ function lirePrefs() {
   try { p = JSON.parse(localStorage.getItem(CLE_PREFS)) || {}; } catch (e) {}
   const ids = INDICATEURS.map(i => i.id);
   const ordre = (p.ordre || []).filter(id => ids.includes(id));
-  for (const id of ids) if (!ordre.includes(id)) ordre.push(id);
+  // Un indicateur ajouté dans config.js se place après celui qui le précède, sans toucher à l'ordre choisi.
+  ids.forEach((id, k) => { if (!ordre.includes(id)) ordre.splice(k ? ordre.indexOf(ids[k - 1]) + 1 : 0, 0, id); });
   return { theme: "auto", masques: [], dernierExport: null, meteo: null, ...p, ordre };
 }
 function majPrefs(maj) { localStorage.setItem(CLE_PREFS, JSON.stringify({ ...lirePrefs(), ...maj })); }
@@ -353,6 +354,8 @@ function facteurs() {
     { id: "bouge_veille", texte: "le lendemain d'un jour où tu as bougé", veille: true, test: (e) => e.sport ? BOUGE.includes(e.sport) : null },
     { id: "intense_veille", texte: "le lendemain d'une séance intense", veille: true, test: (e) => e.sport ? e.sport === "intense" : null },
     { id: "course", ind: "sport", texte: "les jours de course", test: (e) => e.sport ? e.sport_type === "course" : null },
+    { id: "kine", ind: "kine", texte: "les jours avec exercices de kiné", test: (e) => e.kine ? e.kine === "fait" : null },
+    { id: "kine_veille", texte: "le lendemain des exercices de kiné", veille: true, test: (e) => e.kine ? e.kine === "fait" : null },
     { id: "anti", ind: "anti_inflammatoire", texte: "les jours avec anti-inflammatoire", test: (e) => e.anti_inflammatoire ? e.anti_inflammatoire === "pris" : null },
     { id: "plaisir_veille", texte: "le lendemain d'un repas plaisir ou festif", veille: true, test: (e) => e.nourriture ? ["plaisir", "festif"].includes(e.nourriture) : null },
     { id: "stress", ind: "stress", texte: "les jours tendus ou de tempête", test: (e) => e.stress ? e.stress !== "calme" : null },

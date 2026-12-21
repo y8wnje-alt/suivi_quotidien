@@ -23,6 +23,8 @@ const INDICATEURS = [
     ["libre", "Libre", "mood-smile"], ["tension", "Tension", "mood-empty"], ["douleur", "Douleur", "bolt"] ] },
   { id: "dos", nom: "Bas du dos", options: [
     ["libre", "Libre", "mood-smile"], ["tension", "Tension", "mood-empty"], ["douleur", "Douleur", "bolt"] ] },
+  { id: "kine", nom: "Exercices kiné", options: [
+    ["non", "Pas aujourd'hui", "circle"], ["fait", "Fait", "stretching"] ] },
   { id: "anti_inflammatoire", nom: "Anti-inflammatoire", options: [
     ["aucun", "Aucun", "circle"], ["pris", "Pris", "pill"] ] },
   { id: "alcool", nom: "Alcool", options: [
