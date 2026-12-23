@@ -9,6 +9,9 @@ const INDICATEURS = [
     ["correcte", "Correcte", "battery-3"], ["pleine", "Pleine", "battery-4"] ] },
   { id: "sommeil", nom: "Sommeil", options: [
     ["agite", "Agité", "tornado"], ["moyen", "Moyen", "bed"], ["paisible", "Paisible", "zzz"] ] },
+  // « dans » : indicateur affiché en précision dans la carte d'un autre (suit son ordre et son masquage).
+  { id: "sommeil_duree", nom: "Durée du sommeil", dans: "sommeil", question: "Combien de temps ?", options: [
+    ["moins_8h", "Moins de 8 h"], ["8h_ou_plus", "8 h ou plus"] ] },
   { id: "stress", nom: "Stress", options: [
     ["calme", "Calme", "feather"], ["tendu", "Tendu", "wave-sine"], ["tempete", "Tempête", "cloud-storm"] ] },
   { id: "sport", nom: "Sport", options: [
@@ -17,6 +20,10 @@ const INDICATEURS = [
   { id: "nourriture", nom: "Nourriture", options: [
     ["leger", "Léger", "salad"], ["equilibre", "Équilibré", "tools-kitchen-2"],
     ["plaisir", "Plaisir", "pizza"], ["festif", "Festif", "cake"] ] },
+  // Repère : minimum conseillé par l'Anses, 1,5 à 2 L d'eau par jour pour un adulte (borne basse retenue).
+  { id: "eau", nom: "Eau", repere: "Repère : au moins 1,5 L par jour", options: [
+    ["moins_1l", "< 1 L", "glass"], ["1l_1l5", "1 à 1,5 L", "glass"],
+    ["1l5_2l", "1,5 à 2 L", "glass"], ["plus_2l", "> 2 L", "glass"] ] },
   { id: "ventre", nom: "Ventre", options: [
     ["gonfle", "Gonflé", "balloon"], ["neutre", "Neutre", "minus"], ["plat", "Plat", "feather"] ] },
   { id: "cervicales", nom: "Cervicales", options: [
@@ -56,6 +63,7 @@ const ETIQUETTES = [
 const RESULTATS = [
   { ind: "batterie", options: ["correcte", "pleine"], texte: "ta batterie est correcte ou pleine" },
   { ind: "sommeil", options: ["paisible"], texte: "ton sommeil est paisible" },
+  { ind: "sommeil_duree", options: ["8h_ou_plus"], texte: "ta nuit atteint 8 h" },
   { ind: "stress", options: ["calme"], texte: "tu te sens calme" },
   { ind: "ventre", options: ["neutre", "plat"], texte: "ton ventre n'est pas gonflé" },
   { ind: "cervicales", options: ["libre"], texte: "tes cervicales sont libres" },

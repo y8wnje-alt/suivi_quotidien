@@ -54,7 +54,7 @@ function majEntree(cle, maj) {
 function lirePrefs() {
   let p = {};
   try { p = JSON.parse(localStorage.getItem(CLE_PREFS)) || {}; } catch (e) {}
-  const ids = INDICATEURS.map(i => i.id);
+  const ids = INDICATEURS.filter(i => !i.dans).map(i => i.id);
   const ordre = (p.ordre || []).filter(id => ids.includes(id));
   // Un indicateur ajouté dans config.js se place après celui qui le précède, sans toucher à l'ordre choisi.
   ids.forEach((id, k) => { if (!ordre.includes(id)) ordre.splice(k ? ordre.indexOf(ids[k - 1]) + 1 : 0, 0, id); });
@@ -120,6 +120,12 @@ function carteIndicateur(ind, e) {
   const choix = el("div", { class: "choix" });
   ind.options.forEach((opt, k) => choix.append(tuileOption(ind, opt, k, e[ind.id] === opt[0], () => choisir(etat.date, ind.id, opt[0], e[ind.id]))));
   const carte = el("section", { class: "carte ind" }, el("h2", {}, ind.nom), choix);
+  if (ind.repere) carte.append(el("p", { class: "petit repere" }, ind.repere));
+  for (const p of INDICATEURS.filter(i => i.dans === ind.id)) {
+    const puces = el("div", { class: "puces" });
+    for (const [id, lib] of p.options) puces.append(puce(lib, e[p.id] === id, () => choisir(etat.date, p.id, id, e[p.id])));
+    carte.append(el("div", { class: "precision" }, el("span", { class: "petit" }, p.question), puces));
+  }
   if (ind.id === "sport" && e.sport && e.sport !== "repos") {
     const types = el("div", { class: "puces" }), durees = el("div", { class: "puces" });
     for (const [id, lib] of SPORT_TYPES) types.append(puce(lib, e.sport_type === id, () => { majEntree(etat.date, { sport_type: e.sport_type === id ? null : id }); rendre(); }));
@@ -177,7 +183,7 @@ function vueCheckin() {
   const e = d[etat.date] || {};
   const prefs = lirePrefs();
   const visibles = prefs.ordre.filter(id => !prefs.masques.includes(id));
-  const nb = visibles.filter(id => e[id]).length;
+  const nb = INDICATEURS.filter(i => e[i.id] && visibles.includes(i.dans || i.id)).length;
   const v = el("div", { class: e.off ? "off" : "" });
   const accueil = etat.date === auj
     ? ACCUEILS[Math.floor(versDate(auj) / 86400000) % ACCUEILS.length]
@@ -348,6 +354,7 @@ function vueCalendrier() {
 // Calcul déterministe : pour chaque situation (facteur) et chaque résultat, on compare la fréquence
 // du résultat les jours avec et sans la situation. Écart >= 25 points et >= 4 jours de chaque côté.
 const BOUGE = ["marche", "doux", "intense"];
+const EAU_REPERE_ATTEINT = ["1l5_2l", "plus_2l"];
 function facteurs() {
   const f = [
     { id: "bouge", ind: "sport", texte: "les jours où tu bouges", test: (e) => e.sport ? BOUGE.includes(e.sport) : null },
@@ -360,6 +367,9 @@ function facteurs() {
     { id: "plaisir_veille", texte: "le lendemain d'un repas plaisir ou festif", veille: true, test: (e) => e.nourriture ? ["plaisir", "festif"].includes(e.nourriture) : null },
     { id: "stress", ind: "stress", texte: "les jours tendus ou de tempête", test: (e) => e.stress ? e.stress !== "calme" : null },
     { id: "sommeil_agite", ind: "sommeil", texte: "après une nuit agitée", test: (e) => e.sommeil ? e.sommeil === "agite" : null },
+    { id: "nuit_8h", ind: "sommeil_duree", texte: "après une nuit de 8 h ou plus", test: (e) => e.sommeil_duree ? e.sommeil_duree === "8h_ou_plus" : null },
+    { id: "eau", ind: "eau", texte: "les jours où tu bois au moins 1,5 L d'eau", test: (e) => e.eau ? EAU_REPERE_ATTEINT.includes(e.eau) : null },
+    { id: "eau_veille", texte: "le lendemain d'un jour à 1,5 L d'eau ou plus", veille: true, test: (e) => e.eau ? EAU_REPERE_ATTEINT.includes(e.eau) : null },
     { id: "alcool", ind: "alcool", texte: "les jours avec alcool", test: (e) => e.alcool ? e.alcool !== "aucun" : null },
     { id: "alcool_veille", texte: "le lendemain d'un jour avec alcool", veille: true, test: (e) => e.alcool ? e.alcool !== "aucun" : null },
     { id: "weekend", texte: "le week-end", test: (e, cle) => [0, 6].includes(versDate(cle).getDay()) },

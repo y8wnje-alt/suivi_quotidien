@@ -39,6 +39,7 @@ h1{font-size:26px;font-weight:800;margin:0;line-height:1.15}
 textarea{width:100%;min-height:64px;border:2px solid var(--bord);border-radius:14px;padding:10px;font:inherit;font-size:15px;background:var(--opt);color:var(--texte);resize:vertical}
 .merci{text-align:center;color:var(--doux);padding:4px 10px 10px;font-size:14px}
 .precision{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:0 4px}
+.repere{margin:10px 4px 0}
 .precision .puces{margin:0 0 4px}
 .puces{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .carte .puces{margin-bottom:0}

@@ -8,7 +8,7 @@ Check-in quotidien en ~30 s par images, non culpabilisant, pour mieux comprendre
 ## Décisions prises
 - PWA (HTML/CSS/JS sans dépendance), installable sur Android, utilisable sur PC ; hébergée sur GitHub Pages.
 - Données **uniquement sur l'appareil** (localStorage), export/import JSON + export CSV (Excel, séparateur ;).
-- 12 indicateurs : batterie, sommeil, stress, sport, nourriture, ventre, cervicales, bas du dos, anti-inflammatoire, alcool (ajouté le 17/12), exercices kiné (fait / pas aujourd'hui, ajouté le 21/12), santé. Pas de carte « moral ».
+- 14 indicateurs : batterie, sommeil, durée du sommeil (moins de 8 h / 8 h ou plus, dans la carte Sommeil, ajoutée le 23/12), stress, sport, nourriture, eau (ajoutée le 23/12, repère 1,5 L : borne basse du minimum de 1,5 à 2 L par jour conseillé par l'Anses), ventre, cervicales, bas du dos, anti-inflammatoire, alcool (ajouté le 17/12), exercices kiné (fait / pas aujourd'hui, ajouté le 21/12), santé. Pas de carte « moral ».
 - V2 (17/12/2026) : « Comme hier », carte Corps (silhouette : cervicales, bas du dos, ventre), précisions sport (type + durée), étiquettes de contexte, note libre, bandeau « compléter hier » (avant 14 h), écran « Ce que je remarque » (calcul déterministe, dès 14 jours), bilan du mois/de l'année, vue Année, ordre et masquage des indicateurs, thème clair/sombre/auto, rappel de sauvegarde (> 1 mois), raccourcis Android (appui long sur l'icône), météo facultative (Open-Meteo), nouveau visuel (dessins au trait, pastels).
 - V3 (19/12/2026) : style repris de l'appli « Mon cycle » : accent indigo (#4c5bd4), en-tête en dégradé avec anneau « N check-ins ce mois-ci », cartes bordées, pictogrammes au trait dans la couleur d'accent, option choisie remplie (icône blanche), puces et onglet actif sur fond teinté, police système. Thème clair et sombre. Pour changer d'accent : variables `--acc`, `--accfond`, `--soft`, `--deep`, `--degrade` en tête de `style.css`. Les images Gemini ne sont plus nécessaires.
 - Anti-culpabilité : pas de rouge, pas de score, pas de série cassée (« N check-ins ce mois-ci »), bouton « Journée off », jour vide = neutre.
@@ -31,6 +31,7 @@ Dépose dans `images/` des PNG carrés (fond transparent ou uni, ~256 px) nommé
 - **Stress** : `stress_calme.png` (Calme), `stress_tendu.png` (Tendu), `stress_tempete.png` (Tempête)
 - **Sport** : `sport_repos.png` (Repos), `sport_marche.png` (Marche), `sport_doux.png` (Doux), `sport_intense.png` (Intense)
 - **Nourriture** : `nourriture_leger.png` (Léger), `nourriture_equilibre.png` (Équilibré), `nourriture_plaisir.png` (Plaisir), `nourriture_festif.png` (Festif)
+- **Eau** : `eau_moins_1l.png` (< 1 L), `eau_1l_1l5.png` (1 à 1,5 L), `eau_1l5_2l.png` (1,5 à 2 L), `eau_plus_2l.png` (> 2 L)
 - **Ventre** : `ventre_gonfle.png` (Gonflé), `ventre_neutre.png` (Neutre), `ventre_plat.png` (Plat)
 - **Cervicales** : `cervicales_libre.png` (Libre), `cervicales_tension.png` (Tension), `cervicales_douleur.png` (Douleur)
 - **Bas du dos** : `dos_libre.png` (Libre), `dos_tension.png` (Tension), `dos_douleur.png` (Douleur)
@@ -61,6 +62,7 @@ V2 testée dans Chrome sans écran, sur 40 jours fictifs : Comme hier, sélectio
 Non testé : installation réelle sur Android, rendu sur ton téléphone, météo (réseau inaccessible depuis l'environnement de test).
 Publié sur GitHub Pages et installé sur le téléphone (décembre 2026).
 21/12/2026 : exercices kiné ajoutés (check-in, calendrier, CSV, remarques jour même et lendemain) ; un nouvel indicateur se place désormais à sa position de `config.js`, sans toucher à l'ordre choisi.
+23/12/2026 : eau et durée du sommeil ajoutées (check-in, « Comme hier », calendrier, bilans, CSV, remarques). Dans `config.js`, `dans: "<id>"` affiche un indicateur en précision dans la carte d'un autre ; `repere` ajoute une ligne de repère sous les options. Testé dans Chrome sans écran avec des données fictives ; à publier avec `publier.bat`.
 
 ## Rappel du soir
 Une appli web ne peut pas programmer de notification fiable : créer un rappel quotidien dans l'appli Horloge ou Agenda du téléphone.
