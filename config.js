@@ -12,6 +12,11 @@ const INDICATEURS = [
   // « dans » : indicateur affiché en précision dans la carte d'un autre (suit son ordre et son masquage).
   { id: "sommeil_duree", nom: "Durée du sommeil", dans: "sommeil", question: "Combien de temps ?", options: [
     ["moins_8h", "Moins de 8 h"], ["8h_ou_plus", "8 h ou plus"] ] },
+  { id: "sieste", nom: "Sieste", options: [
+    ["non", "Pas aujourd'hui", "circle"], ["oui", "Oui", "zzz"] ] },
+  // « si » : la précision n'apparaît (et n'est conservée) que si l'indicateur parent a cette réponse.
+  { id: "sieste_duree", nom: "Durée de la sieste", dans: "sieste", si: "oui", question: "Combien de temps ?", options: [
+    ["moins_30", "Moins de 30 min"], ["30_ou_plus", "30 min ou plus"] ] },
   { id: "stress", nom: "Stress", options: [
     ["calme", "Calme", "feather"], ["tendu", "Tendu", "wave-sine"], ["tempete", "Tempête", "cloud-storm"] ] },
   { id: "sport", nom: "Sport", options: [
@@ -69,6 +74,21 @@ const RESULTATS = [
   { ind: "cervicales", options: ["libre"], texte: "tes cervicales sont libres" },
   { ind: "dos", options: ["libre"], texte: "ton bas du dos est libre" },
   { ind: "sante", options: ["forme"], texte: "tu es en forme" },
+];
+
+// Fenêtre « Quoi de neuf », affichée une fois après une mise à jour. Ajouter une entrée EN TÊTE à chaque
+// mise à jour notable (id unique, jamais réutilisé). Sans nouvelle entrée, aucune fenêtre n'apparaît.
+const NOUVEAUTES = [
+  { id: "2026-12-24-paysage", date: "24 décembre 2026", points: [
+    "Nouveau visuel : un paysage animé, en version claire ou sombre.",
+    "Carte « Corps » redessinée, de dos et de face, avec de nouvelles vignettes.",
+    "Calendrier : touche un jour pour voir son résumé, et retrouve tes 12 dernières semaines en un coup d'œil.",
+  ] },
+  { id: "2026-12-24", date: "24 décembre 2026", points: [
+    "Nouvelle carte « Sieste », juste après « Sommeil » : pas aujourd'hui ou oui.",
+    "Si oui, tu peux préciser la durée : moins de 30 min, ou 30 min ou plus.",
+    "La sieste apparaît aussi dans le calendrier et dans « Ce que je remarque ».",
+  ] },
 ];
 
 // Phrases d'accueil (une par jour, en rotation).

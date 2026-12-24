@@ -45,6 +45,7 @@ function majEntree(cle, maj) {
   const e = Object.assign({}, d[cle], maj);
   for (const k of Object.keys(e)) if (e[k] == null) delete e[k];
   if (e.sport === "repos" || !e.sport) { delete e.sport_type; delete e.sport_duree; }
+  for (const i of INDICATEURS) if (i.si && e[i.dans] !== i.si) delete e[i.id];
   // Une journée sans aucune info est supprimée (jour neutre, pas « raté »). La météo seule ne compte pas.
   if (estVide(e)) delete d[cle]; else d[cle] = e;
   ecrire(d);
@@ -121,7 +122,7 @@ function carteIndicateur(ind, e) {
   ind.options.forEach((opt, k) => choix.append(tuileOption(ind, opt, k, e[ind.id] === opt[0], () => choisir(etat.date, ind.id, opt[0], e[ind.id]))));
   const carte = el("section", { class: "carte ind" }, el("h2", {}, ind.nom), choix);
   if (ind.repere) carte.append(el("p", { class: "petit repere" }, ind.repere));
-  for (const p of INDICATEURS.filter(i => i.dans === ind.id)) {
+  for (const p of INDICATEURS.filter(i => i.dans === ind.id && (!i.si || e[ind.id] === i.si))) {
     const puces = el("div", { class: "puces" });
     for (const [id, lib] of p.options) puces.append(puce(lib, e[p.id] === id, () => choisir(etat.date, p.id, id, e[p.id])));
     carte.append(el("div", { class: "precision" }, el("span", { class: "petit" }, p.question), puces));
@@ -137,29 +138,25 @@ function carteIndicateur(ind, e) {
 
 function carteCorps(zones, e) {
   if (!zones.includes(etat.zone)) etat.zone = zones[0];
-  const svg = '<svg viewBox="0 0 120 200" aria-hidden="true">' +
-    zones.map(z => {
-      const c = couleurOption(indicateur(z), e[z]) || "var(--zone)";
-      return '<path class="zone' + (z === etat.zone ? " active" : "") + '" data-zone="' + z + '" d="' + SILHOUETTE.zones[z] + '" style="fill:' + c + '"/>';
-    }).join("") +
-    '<path class="contour" d="' + SILHOUETTE.contour + '"/></svg>';
-  const corps = svgEl(svg);
-  corps.classList.add("silhouette");
-  corps.addEventListener("click", ev => { const z = ev.target.dataset && ev.target.dataset.zone; if (z) { etat.zone = z; rendre(); } });
-
-  const boutons = el("div", { class: "zones" });
+  const vues = el("div", { class: "corps-vues" + (etat.anim && zones.some(z => etat.anim.startsWith(z + "_")) ? " vient" : "") });
+  for (const [nom, titre] of [["dos", "De dos"], ["face", "De face"]]) {
+    if (!zones.some(z => CORPS.zones[z][0] === nom)) continue;
+    const f = el("div", { class: "figure" });
+    f.innerHTML = CORPS.vue(nom, titre, zones, z => couleurOption(indicateur(z), e[z]), etat.zone);
+    vues.append(f);
+  }
+  vues.addEventListener("click", ev => { const z = ev.target.dataset && ev.target.dataset.zone; if (z) { etat.zone = z; rendre(); } });
+  const boutons = el("div", { class: "zones3" });
   for (const z of zones) {
     const ind = indicateur(z);
-    boutons.append(el("button", { class: "zone-btn" + (z === etat.zone ? " active" : ""), "aria-pressed": z === etat.zone ? "true" : "false",
-      onclick: () => { etat.zone = z; rendre(); } },
-      el("i", { style: { background: couleurOption(ind, e[z]) || "transparent" } }),
-      el("span", {}, el("b", {}, ind.nom), el("small", {}, e[z] ? libelleOption(ind, e[z]) : "Non renseigné"))));
+    boutons.append(el("button", { class: "zone-btn" + (z === etat.zone ? " active" : ""), "aria-pressed": z === etat.zone ? "true" : "false", onclick: () => { etat.zone = z; rendre(); } },
+      el("b", {}, ind.nom), el("small", {}, el("i", { style: { background: couleurOption(ind, e[z]) || "transparent" } }), e[z] ? libelleOption(ind, e[z]) : "Pas noté")));
   }
   const ind = indicateur(etat.zone);
   const choix = el("div", { class: "choix" });
   ind.options.forEach((opt, k) => choix.append(tuileOption(ind, opt, k, e[ind.id] === opt[0], () => choisir(etat.date, ind.id, opt[0], e[ind.id]))));
   return el("section", { class: "carte ind corps" }, el("h2", {}, "Corps"),
-    el("div", { class: "corps-haut" }, corps, boutons), el("p", { class: "petit" }, ind.nom + " :"), choix);
+    vues, boutons, choix);
 }
 
 function bandeaux(v) {
@@ -191,12 +188,8 @@ function vueCheckin() {
 
   const mois = etat.date.slice(0, 7);
   const nbMois = Object.keys(d).filter(k => k.startsWith(mois) && !d[k].off).length;
-  v.append(el("header", { class: "hero" },
-    el("div", { class: "hero-haut" }, "Mon quotidien"),
-    el("div", { class: "hero-corps" },
-      el("div", { class: "anneau" }, el("b", {}, String(nbMois)), el("small", {}, "check-in" + (nbMois > 1 ? "s" : ""), el("br"), "ce mois-ci")),
-      el("div", {}, el("p", { class: "hero-titre" }, e.off ? "Journée off" : accueil),
-        e.meteo ? el("span", { class: "hero-pill" }, "Météo : " + e.meteo) : null))));
+  v.append(hero("Mon quotidien", e.off ? "Journée off" : accueil,
+    nbMois + (nbMois > 1 ? " jours notés ce mois-ci." : " jour noté ce mois-ci.")));
   v.append(el("div", { class: "entete navjour" },
     el("button", { class: "btn-ic", "aria-label": "Jour précédent", onclick: () => { etat.date = ajouterJours(etat.date, -1); rendre(); } }, icone("chevron-left")),
     el("div", { class: "titre" }, el("h1", {}, libelleDate(etat.date))),
@@ -249,6 +242,38 @@ function vueCheckin() {
   return v;
 }
 
+// ---------- Style Paysage : en-tête, jour choisi, frise ----------
+function hero(haut, titre, suite) {
+  const sombre = themeSombre();
+  return el("header", { class: "hero" },
+    el("div", { class: "hero-haut" }, haut, el("button", { class: "ambiance", onclick: () => { majPrefs({ theme: sombre ? "clair" : "sombre" }); appliquerTheme(); rendre(); } }, sombre ? "Voir en clair" : "Voir en sombre")),
+    el("h1", { class: "grand" }, titre), suite ? el("p", { class: "suite" }, suite) : null);
+}
+function carteJour(cle, e) {
+  const c = el("section", { class: "carte" }, el("div", { class: "jour-tete" }, el("h2", {}, libelleDate(cle)),
+    el("button", { class: "lien", onclick: () => changerVue("checkin") }, e ? "Modifier" : "Noter")));
+  if (!e || e.off) { c.append(el("p", { class: "petit" }, e ? "Journée off." : "Rien de noté ce jour-là.")); return c; }
+  const r = el("div", { class: "reponses" });
+  for (const i of INDICATEURS) if (e[i.id] && !i.dans) {
+    const o = i.options.find(o => o[0] === e[i.id]);
+    r.append(el("div", { class: "rep" }, pictogramme(i.id, o), el("div", {}, el("b", {}, o[1]), el("small", {}, i.nom))));
+  }
+  c.append(r);
+  return c;
+}
+function carteFrise(d, ind) {
+  const auj = aujourdhui(), f = el("div", { class: "frise" });
+  const lundi = ajouterJours(auj, -((versDate(auj).getDay() + 6) % 7));
+  let vu = "";
+  for (let s = 11; s >= 0; s--) {
+    const deb = ajouterJours(lundi, -7 * s), mois = MOIS_COURTS[versDate(deb).getMonth()];
+    const b = el("button", { class: "sem", "aria-label": "Semaine du " + versDate(deb).toLocaleDateString("fr-FR"), onclick: () => { etat.date = deb; etat.mois = debutMois(versDate(deb)); rendre(); } });
+    for (let j = 0; j < 7; j++) { const c = ajouterJours(deb, j), e = d[c] || {}; b.append(el("i", { class: c > auj ? "fut" : "", style: { background: e.off ? null : couleurOption(ind, e[ind.id]) } })); }
+    b.append(el("span", {}, mois === vu ? "" : mois)); vu = mois; f.append(b);
+  }
+  return el("section", { class: "carte" }, el("h2", {}, "12 dernières semaines : " + ind.nom.toLowerCase()), f);
+}
+
 // ---------- Vue : calendrier ----------
 function caseMosaique(e) {
   const m = el("span", { class: "mosaique" });
@@ -283,17 +308,17 @@ function vueCalendrier() {
   const suiv = () => { if (suivDispo) { etat.mois = annee ? new Date(an + 1, mo, 1) : new Date(an, mo + 1, 1); rendre(); } };
   const cles = Object.keys(d).filter(k => annee ? k.startsWith(an + "-") : k.startsWith(an + "-" + String(mo + 1).padStart(2, "0")));
   const nbCheck = cles.filter(k => !d[k].off).length;
-  v.append(el("div", { class: "entete" },
+  v.append(hero("Calendrier", nbCheck + (nbCheck > 1 ? " jours notés " : " jour noté ") + (annee ? "en " + an : (m.getTime() === ceMois.getTime() ? "ce mois-ci" : "en " + MOIS[mo])) + ".", "Touche un jour pour le revoir."));
+  v.append(el("div", { class: "entete navjour" },
     el("button", { class: "btn-ic", "aria-label": annee ? "Année précédente" : "Mois précédent", onclick: prec }, icone("chevron-left")),
-    el("div", { class: "titre" }, el("h1", {}, annee ? String(an) : MOIS[mo].charAt(0).toUpperCase() + MOIS[mo].slice(1) + " " + an),
-      el("p", { class: "pastille" }, nbCheck + " check-in" + (nbCheck > 1 ? "s" : "") + (annee ? " cette année" : " ce mois-ci"))),
+    el("div", { class: "titre" }, el("h1", {}, annee ? String(an) : MOIS[mo].charAt(0).toUpperCase() + MOIS[mo].slice(1) + " " + an)),
     el("button", { class: "btn-ic", "aria-label": annee ? "Année suivante" : "Mois suivant", disabled: suivDispo ? false : "", onclick: suiv }, icone("chevron-right"))));
 
   v.append(el("div", { class: "segment" },
     el("button", { class: !annee ? "sel" : "", onclick: () => { etat.modeCal = "mois"; rendre(); } }, "Mois"),
     el("button", { class: annee ? "sel" : "", onclick: () => { etat.modeCal = "annee"; rendre(); } }, "Année")));
 
-  const puces = el("div", { class: "puces" });
+  const puces = el("div", { class: "puces defile" });
   if (!annee) puces.append(puce("Mosaïque", etat.indCal === "mosaique", () => { etat.indCal = "mosaique"; rendre(); }));
   for (const i of INDICATEURS) puces.append(puce(i.nom, etat.indCal === i.id, () => { etat.indCal = i.id; rendre(); }));
 
@@ -334,15 +359,15 @@ function vueCalendrier() {
     else if (e && ind) carre = el("span", { class: "carre", style: { background: couleurOption(ind, e[ind.id]) || "var(--carte)" } });
     else if (e) carre = el("span", { class: "carre" }, caseMosaique(e));
     else carre = el("span", { class: "carre vide" + (futur ? " futur" : "") });
+    if (cle === etat.date) carre.classList.add("choisi");
     if (cle === auj) carre.classList.add("auj");
     g.append(el("button", { class: "jour" + (futur ? " futur" : ""), "aria-label": libelleDate(cle), disabled: futur ? "" : false,
-      onclick: () => { if (!futur) { etat.date = cle; changerVue("checkin"); } } },
+      onclick: () => { etat.date = cle; rendre(); } },
       carre, el("span", { class: "num" + (cle === auj ? " gras" : "") }, e && e.off ? "off" : String(j))));
   }
-  v.append(el("section", { class: "carte" }, g), puces);
-  v.append(el("p", { class: "petit centre" }, ind ? "Touche un jour pour le voir ou le modifier." :
-    (() => { const n = MOSAIQUE.map(id => indicateur(id).nom.toLowerCase()); return "Mosaïque : haut gauche " + n[0] + ", haut droite " + n[1] + ", bas gauche " + n[2] + ", bas droite " + n[3] + ". "; })() + "Touche un jour pour le modifier."));
-
+  v.append(puces, el("section", { class: "carte" }, g));
+  if (etat.date.slice(0, 7) === cleDate(m).slice(0, 7)) v.append(carteJour(etat.date, d[etat.date]));
+  v.append(carteFrise(d, ind || indicateur("batterie")));
   const jours = cles.map(k => d[k]);
   const bilan = el("section", { class: "carte" }, el("h2", {}, "Bilan du mois"));
   for (const id of (ind ? [ind.id] : MOSAIQUE)) bilan.append(barreRepartition(indicateur(id), jours));
@@ -368,6 +393,10 @@ function facteurs() {
     { id: "stress", ind: "stress", texte: "les jours tendus ou de tempête", test: (e) => e.stress ? e.stress !== "calme" : null },
     { id: "sommeil_agite", ind: "sommeil", texte: "après une nuit agitée", test: (e) => e.sommeil ? e.sommeil === "agite" : null },
     { id: "nuit_8h", ind: "sommeil_duree", texte: "après une nuit de 8 h ou plus", test: (e) => e.sommeil_duree ? e.sommeil_duree === "8h_ou_plus" : null },
+    { id: "sieste", ind: "sieste", texte: "les jours avec sieste", test: (e) => e.sieste ? e.sieste === "oui" : null },
+    { id: "sieste_veille", texte: "le lendemain d'un jour avec sieste", veille: true, test: (e) => e.sieste ? e.sieste === "oui" : null },
+    { id: "sieste_longue_veille", texte: "le lendemain d'une sieste de 30 min ou plus", veille: true,
+      test: (e) => e.sieste === "non" ? false : (e.sieste_duree ? e.sieste_duree === "30_ou_plus" : null) },
     { id: "eau", ind: "eau", texte: "les jours où tu bois au moins 1,5 L d'eau", test: (e) => e.eau ? EAU_REPERE_ATTEINT.includes(e.eau) : null },
     { id: "eau_veille", texte: "le lendemain d'un jour à 1,5 L d'eau ou plus", veille: true, test: (e) => e.eau ? EAU_REPERE_ATTEINT.includes(e.eau) : null },
     { id: "alcool", ind: "alcool", texte: "les jours avec alcool", test: (e) => e.alcool ? e.alcool !== "aucun" : null },
@@ -413,8 +442,7 @@ function vueRemarques() {
   const d = lire();
   const nbJours = Object.keys(d).filter(k => !d[k].off).length;
   const v = el("div");
-  v.append(el("div", { class: "entete" }, el("div", { class: "titre" }, el("h1", {}, "Ce que je remarque"),
-    el("p", { class: "sous" }, "Calculé sur " + nbJours + " jour" + (nbJours > 1 ? "s" : "") + " renseigné" + (nbJours > 1 ? "s" : "") + "."))));
+  v.append(hero("Remarques", "Ce que je remarque", "Calculé sur " + nbJours + " jour" + (nbJours > 1 ? "s" : "") + " renseigné" + (nbJours > 1 ? "s" : "") + "."));
   if (nbJours < 14) {
     v.append(el("section", { class: "carte" }, el("p", {}, "Les remarques apparaissent après environ deux semaines de check-ins."),
       el("p", { class: "petit" }, "Encore " + (14 - nbJours) + " jour" + (14 - nbJours > 1 ? "s" : "") + " environ. Pas besoin de tout remplir chaque jour.")));
@@ -551,20 +579,52 @@ function vueReglages() {
     version);
 }
 
+// ---------- Fenêtre « Quoi de neuf » ----------
+function montrerNouveautes() {
+  if (!NOUVEAUTES.length) return;
+  const vue = lirePrefs().nouveauteVue, dernier = NOUVEAUTES[0].id;
+  if (vue === dernier) return;
+  // Première installation (aucune donnée) : rien à annoncer.
+  if (!vue && !Object.keys(lire()).length) { majPrefs({ nouveauteVue: dernier }); return; }
+  // Plusieurs mises à jour manquées : toutes sont listées. Repère inconnu : seulement la dernière.
+  const k = NOUVEAUTES.findIndex(n => n.id === vue);
+  const liste = NOUVEAUTES.slice(0, k < 0 ? 1 : k);
+  const f = el("dialog", { class: "nouveautes", "aria-labelledby": "titre-nouveautes" }, el("h2", { id: "titre-nouveautes" }, "Quoi de neuf"));
+  for (const n of liste) f.append(el("p", { class: "petit" }, "Mise à jour du " + n.date), el("ul", {}, ...n.points.map(t => el("li", {}, t))));
+  f.append(el("button", { class: "bouton", onclick: () => f.close() }, "C'est noté"));
+  // Mémorisée à la fermeture seulement (bouton ou touche retour).
+  f.addEventListener("close", () => { majPrefs({ nouveauteVue: dernier }); f.remove(); });
+  document.body.append(f);
+  f.showModal();
+}
+
 // ---------- Navigation ----------
+function themeSombre() {
+  const t = lirePrefs().theme;
+  return t === "sombre" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
 function appliquerTheme() {
   const t = lirePrefs().theme;
   if (t === "auto") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", t);
-  const sombre = t === "sombre" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", sombre ? "#12142a" : "#f6f7ff");
+  const sombre = themeSombre();
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", sombre ? "#101c50" : "#8fb4e8");
 }
-function changerVue(v) { etat.vue = v; rendre(); window.scrollTo(0, 0); }
+function changerVue(v) { etat.vue = v; rendre(); entrer(); window.scrollTo(0, 0); }
+// Animation d'entrée : seulement au changement d'écran, jamais à chaque réponse.
+function entrer() {
+  const v = document.getElementById("vue").firstElementChild;
+  [...v.children].forEach((c, k) => c.style.setProperty("--k", Math.min(k, 8)));
+  v.querySelectorAll(".jour:not(.cache)").forEach((c, k) => c.style.setProperty("--k", k));
+  v.querySelectorAll(".sem").forEach((c, k) => c.style.setProperty("--k", k));
+  v.classList.add("entree");
+}
 function rendre() {
   const vues = { checkin: vueCheckin, calendrier: vueCalendrier, remarques: vueRemarques, reglages: vueReglages };
   const y = window.scrollY;
   document.getElementById("vue").replaceChildren(vues[etat.vue]());
   window.scrollTo(0, y);
+  document.querySelector(".onglets").style.setProperty("--i", VUES.indexOf(etat.vue));
   document.querySelectorAll(".onglets button").forEach(b => {
     b.classList.toggle("actif", b.dataset.vue === etat.vue);
     b.setAttribute("aria-current", b.dataset.vue === etat.vue ? "page" : "false");
@@ -584,7 +644,7 @@ document.getElementById("fichier-import").addEventListener("change", ev => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && etat.vue === "checkin" && etat.date < aujourdhui() && !lire()[etat.date]) { etat.date = aujourdhui(); rendre(); }
 });
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appliquerTheme);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { appliquerTheme(); rendre(); });
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -600,3 +660,5 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 appliquerTheme();
 rendre();
+entrer();
+montrerNouveautes();
