@@ -9,6 +9,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<script>/* Affichage choisi, appliqué avant le premier rendu */
+try { document.documentElement.dataset.affichage = (JSON.parse(localStorage.getItem("suivi_quotidien_prefs")) || {}).affichage || "tableau"; } catch (e) {}</script>
 </head>
 <body>
 <!-- Paysage : ciel, étoiles et nuages, montagnes et lac, reflets -->

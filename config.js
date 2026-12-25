@@ -31,8 +31,9 @@ const INDICATEURS = [
     ["1l5_2l", "1,5 à 2 L", "glass"], ["plus_2l", "> 2 L", "glass"] ] },
   { id: "ventre", nom: "Ventre", options: [
     ["gonfle", "Gonflé", "balloon"], ["neutre", "Neutre", "minus"], ["plat", "Plat", "feather"] ] },
+  // 4e valeur (facultative) : couleur propre à l'option, pour en intercaler une sans décaler celles des autres.
   { id: "cervicales", nom: "Cervicales", options: [
-    ["libre", "Libre", "mood-smile"], ["tension", "Tension", "mood-empty"], ["douleur", "Douleur", "bolt"] ] },
+    ["libre", "Libre", "mood-smile"], ["gene", "Gêne", "wave-sine", "#e5cdea"], ["tension", "Tension", "mood-empty"], ["douleur", "Douleur", "bolt"] ] },
   { id: "dos", nom: "Bas du dos", options: [
     ["libre", "Libre", "mood-smile"], ["tension", "Tension", "mood-empty"], ["douleur", "Douleur", "bolt"] ] },
   { id: "kine", nom: "Exercices kiné", options: [
@@ -47,6 +48,11 @@ const INDICATEURS = [
 
 // Couleurs douces, sans hiérarchie (pas de rouge / vert « bien-mal »), par position d'option.
 const COULEURS = ["#cfd8f0", "#c3e3d6", "#f2dfb8", "#e5cdea"];
+
+// Affichage « Tableau de bord » : couleurs d'accent proposées dans les réglages (la première est celle par défaut).
+const ACCENTS = [["#74e4d4", "Turquoise"], ["#ffbe8f", "Abricot"], ["#b9b4ff", "Lilas"], ["#d5ec7a", "Citron vert"]];
+// Taille des cartes : « large » = toute la largeur, « haute » = une colonne sur deux rangées, sinon une colonne.
+const TAILLES = { batterie: "large", sommeil: "haute", sport: "large" };
 
 // Indicateurs regroupés dans la carte « Corps » (silhouette).
 const ZONES_CORPS = ["cervicales", "dos", "ventre"];
@@ -79,6 +85,11 @@ const RESULTATS = [
 // Fenêtre « Quoi de neuf », affichée une fois après une mise à jour. Ajouter une entrée EN TÊTE à chaque
 // mise à jour notable (id unique, jamais réutilisé). Sans nouvelle entrée, aucune fenêtre n'apparaît.
 const NOUVEAUTES = [
+  { id: "2026-12-25-tableau", date: "25 décembre 2026", points: [
+    "Nouvel affichage « Tableau de bord » : fond bleu nuit, cartes, anneaux et barres.",
+    "Tu préfères le paysage ? Choisis-le dans Réglages, rubrique Apparence. La couleur du tableau de bord se choisit au même endroit.",
+    "Cervicales : nouvelle réponse « Gêne », entre « Libre » et « Tension ».",
+  ] },
   { id: "2026-12-24-paysage", date: "24 décembre 2026", points: [
     "Nouveau visuel : un paysage animé, en version claire ou sombre.",
     "Carte « Corps » redessinée, de dos et de face, avec de nouvelles vignettes.",

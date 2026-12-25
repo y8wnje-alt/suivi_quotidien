@@ -232,3 +232,93 @@ main>p,main>div>p{background:var(--carte);border-radius:14px;padding:10px 14px!i
 .nouveautes{background:var(--dock)}
 main{padding-top:calc(18px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Affichage « Tableau de bord » : tout est limité à [data-affichage=tableau], le paysage reste intact ---------- */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(polices/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(polices/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+.accents{display:flex;gap:10px}.accents button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;background:var(--p);background-clip:padding-box;box-shadow:inset 0 0 0 3px var(--dock)}.accents .sel{border-color:var(--texte)}
+.petit.apres{margin:14px 4px 8px}
+:root[data-affichage=tableau]{--a:#74e4d4;--nuit2:#0a1230;--cond:"Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;--fond:#080e21;--carte:linear-gradient(155deg,rgba(150,178,255,.15),rgba(150,178,255,.055));--texte:#eaf0ff;--doux:#a9b6db;--bord:rgba(170,194,255,.17);--opt:rgba(150,178,255,.11);--zone:rgba(150,178,255,.24);--pointille:rgba(170,194,255,.38);--soft:rgba(150,178,255,.16);--accent:var(--a);--acc:var(--a);--accfond:var(--a);--deep:var(--a);--dock:#141e44;--corps1:#3d529c;--corps2:#2b3c7a;--corps3:#a9bbf0;color-scheme:dark}
+[data-affichage=tableau] :is(#paysage,.decor){display:none}
+[data-affichage=tableau] body{font-family:"Barlow",system-ui,sans-serif}
+[data-affichage=tableau] body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(420px 380px at 96% 90px,#1d3277,transparent 72%),radial-gradient(460px 520px at -8% 92%,#182b69,transparent 72%),#080e21}
+[data-affichage=tableau] main{padding-inline:16px}
+[data-affichage=tableau] :is(main>p,main>div>p){background:none!important;color:var(--doux)!important}
+[data-affichage=tableau] .carte{border-radius:22px;padding:15px;margin-bottom:12px}
+[data-affichage=tableau] :is(.carte h2,.lab,.jsem,.hero-haut){font:600 14px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--doux);margin:0 0 10px}
+[data-affichage=tableau] :is(h1,.grand){font:600 44px/.98 var(--cond);letter-spacing:-.005em}
+[data-affichage=tableau] .grand{font-size:38px;margin:0}
+[data-affichage=tableau] .navjour h1{font-size:24px;line-height:1.2}
+[data-affichage=tableau] .hero{min-height:0;margin:4px 2px 16px}[data-affichage=tableau] .hero-haut{margin-bottom:4px}
+[data-affichage=tableau] .suite{font-size:15px;color:#c5cfec;font-weight:400}
+[data-affichage=tableau] .btn-ic{background:var(--opt);border-color:transparent;border-radius:14px}
+[data-affichage=tableau] .navjour,[data-affichage=tableau] .bandeau{border-radius:18px}
+[data-affichage=tableau] :is(.bouton,.puce,.lien,.segment button,.opt .lib,.onglets button,.ligne-ind .nom){font-family:var(--cond);font-weight:600;font-size:16px;letter-spacing:.01em}
+[data-affichage=tableau] :is(.puce,.bouton){border-radius:14px;min-height:44px}
+[data-affichage=tableau] .opt{border-radius:14px;border-width:1px;min-height:70px;padding:7px 1px;gap:3px;justify-content:space-between}
+[data-affichage=tableau] .opt .pic{width:34px;height:34px;color:inherit}
+[data-affichage=tableau] .opt .lib{font-size:14px;line-height:1.05;margin-block:auto}
+[data-affichage=tableau] .opt:active,[data-affichage=tableau] .puce:active{transform:scale(.95)}
+[data-affichage=tableau] :is(.opt.sel,.opt.sel .pic,.puce.sel,.carte .puce.sel,.segment button.sel,.lien,.jour-tete .lien,.nouveautes .bouton,.bouton.actif){color:var(--nuit2)}
+[data-affichage=tableau] .bouton.actif{background:var(--a)}
+[data-affichage=tableau] .choix{gap:6px}
+[data-affichage=tableau] .onglets{border-radius:24px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px))}
+[data-affichage=tableau] .onglets button{font-size:14px;border-radius:18px}[data-affichage=tableau] .onglets button.actif{color:var(--a)}
+[data-affichage=tableau] .onglets::before{background:var(--soft);border-radius:18px;transition-duration:.2s;transition-timing-function:ease-out}
+[data-affichage=tableau] .rep b{font:600 18px/1.1 var(--cond)}[data-affichage=tableau] .rep .pic{color:var(--a)}
+[data-affichage=tableau] .remarque .phrase{font-weight:600;margin-inline:0}[data-affichage=tableau] .compare{margin-inline:0;font-size:14px}
+[data-affichage=tableau] .compare b{font:700 30px/1.1 var(--cond);margin-right:4px}
+[data-affichage=tableau] .bilan-titre b{font:600 22px/1.1 var(--cond)}
+[data-affichage=tableau] .nouveautes h2{font:600 32px/1 var(--cond)}
+/* Accueil */
+.tete{display:flex;align-items:center;gap:8px;margin:4px 0 14px}.tete>div{flex:1;min-width:0}
+[data-affichage=tableau] .tete .lab{margin:0 0 3px}[data-affichage=tableau] .tete h1.long{font-size:30px}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:12px;margin-bottom:12px}
+[data-affichage=tableau] .tuiles .carte{margin:0;display:flex;flex-direction:column;min-width:0}
+.tuiles .large{grid-column:span 2}.tuiles .haute{grid-row:span 2}
+.arcs path{fill:none;stroke:rgba(150,178,255,.17);stroke-linecap:round}.arcs .plein{stroke:var(--a)}
+.resume .haute{align-items:center;justify-content:center;gap:12px}
+.rond{position:relative;width:min(138px,100%);aspect-ratio:1}.rond svg{width:100%;height:100%;display:block}
+.rond>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rond b{font:700 60px/.86 var(--cond)}[data-affichage=tableau] .rond .lab{margin:0}
+.resume p{margin:0;font-size:14px;line-height:1.35;color:#c5cfec}.resume .haute>p{text-align:center;text-wrap:balance}
+.resume .nombre b{font:700 52px/.9 var(--cond);color:var(--texte);margin-right:3px}
+.barres7{display:flex;justify-content:space-between;align-items:flex-end;height:64px;font:600 13px/1 var(--cond);color:var(--doux)}
+.barres7>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.barres7 i{width:11px;border-radius:6px;background:rgba(170,194,255,.42)}.barres7 i.rien{background:rgba(170,194,255,.2)}
+.barres7 .jourj{color:var(--texte)}.barres7 .jourj i:not(.rien){background:var(--a)}
+.valeur{font:600 36px/.98 var(--cond);margin:0 0 12px}.valeur.long{font-size:25px;line-height:1.05}.valeur.rien{color:var(--doux)}
+.large>.valeur{font-size:44px}
+.tuiles .choix{margin-top:auto}
+.tuiles .precision{padding:0;margin-top:6px;gap:6px}.tuiles .precision .petit{display:none}
+.tuiles .precision .puces{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+.tuiles .large .precision .puces{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.tuiles .precision .puce{padding-inline:4px}
+[data-affichage=tableau] .tuiles .repere{margin:10px 0 0}
+.tuiles .t-batterie{position:relative}.t-batterie>h2{padding:12px 0 0 92px}.t-batterie>.valeur{padding-left:92px;margin-bottom:22px}
+.arc-bat{position:absolute;left:15px;top:15px;width:76px;height:76px}.arc-bat svg{position:absolute;inset:0}.eclair path{fill:none;stroke:var(--texte);stroke-width:2;stroke-linejoin:round}
+.grand-pic{width:112px;height:112px;margin:auto;color:var(--a)}.grand-pic svg{width:100%;height:100%;stroke-width:1.5}.grand-pic.rien{color:var(--doux);opacity:.5}
+[data-affichage=tableau] .t-sport .opt{min-height:84px}[data-affichage=tableau] .t-sport .pic{width:44px;height:44px}
+.t-nourriture:not(.large) .choix{display:grid;grid-template-columns:1fr 1fr;flex:1}
+[data-affichage=tableau] .t-nourriture:not(.large) .opt{justify-content:center;gap:8px}[data-affichage=tableau] .t-nourriture:not(.large) .lib{margin:0}
+.t-eau .choix{flex-direction:column-reverse;flex:1}
+[data-affichage=tableau] .t-eau .opt{flex:1 1 auto;min-height:44px;justify-content:center}.t-eau .pic{display:none!important}
+.t-eau .atteint{background:color-mix(in srgb,var(--a) 32%,transparent)}
+.corps2{display:flex;gap:12px}.figures{width:88px;flex:none;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.figures .figure svg{height:150px}.figures .touche{cursor:default}.figures .repz{stroke:var(--a);opacity:.9;stroke-dasharray:none;stroke-width:2}
+.lignes{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.ligne-zone{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}.ligne-zone h3{margin:0;font-size:15px;font-weight:400;color:#c5cfec}.ligne-zone .valeur{font-size:27px;margin:0}
+[data-affichage=tableau] .lignes .choix{gap:4px}[data-affichage=tableau] .lignes .pic{width:38px;height:38px}
+/* Animations de 200 ms */
+@keyframes entre2{from{opacity:0;transform:translateY(8px)}}
+[data-affichage=tableau] :is(.opt,.puce,.bouton,.segment button){transition:background .2s,color .2s,transform .2s}
+[data-affichage=tableau] .entree>*{animation:entre2 .2s ease-out backwards;animation-delay:calc(var(--k)*20ms)}
+[data-affichage=tableau] .entree>.tuiles{animation:none}[data-affichage=tableau] .entree>.tuiles>*{animation:entre2 .2s ease-out backwards;animation-delay:calc(var(--k)*20ms)}
+[data-affichage=tableau] :is(.entree .carre,.entree .sem i){animation-duration:.2s;animation-timing-function:ease-out;animation-delay:0s}
+[data-affichage=tableau] .entree .barre{animation-duration:.2s;animation-delay:.1s}
+[data-affichage=tableau] .opt.anim .pic path:not(.fondz){animation-duration:.2s}
+[data-affichage=tableau] .opt.anim{animation:choisi .2s ease-out}@keyframes choisi{from{background:var(--opt);transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){[data-affichage=tableau] *{animation:none!important;transition:none!important}}
+@media (max-width:370px){[data-affichage=tableau] .opt .lib{font-size:12px;letter-spacing:0}[data-affichage=tableau] .tuiles .choix{gap:4px}}

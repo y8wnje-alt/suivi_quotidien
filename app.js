@@ -59,7 +59,7 @@ function lirePrefs() {
   const ordre = (p.ordre || []).filter(id => ids.includes(id));
   // Un indicateur ajouté dans config.js se place après celui qui le précède, sans toucher à l'ordre choisi.
   ids.forEach((id, k) => { if (!ordre.includes(id)) ordre.splice(k ? ordre.indexOf(ids[k - 1]) + 1 : 0, 0, id); });
-  return { theme: "auto", masques: [], dernierExport: null, meteo: null, ...p, ordre };
+  return { affichage: "tableau", accent: ACCENTS[0][0], theme: "auto", masques: [], dernierExport: null, meteo: null, ...p, ordre };
 }
 function majPrefs(maj) { localStorage.setItem(CLE_PREFS, JSON.stringify({ ...lirePrefs(), ...maj })); }
 
@@ -96,14 +96,25 @@ function indicateur(id) { return INDICATEURS.find(i => i.id === id); }
 function libelleOption(ind, optId) { const o = ind.options.find(o => o[0] === optId); return o ? o[1] : ""; }
 function couleurOption(ind, optId) {
   const k = ind.options.findIndex(o => o[0] === optId);
-  return k < 0 ? null : COULEURS[k % COULEURS.length];
+  return k < 0 ? null : couleurRang(ind, k);
+}
+// Paysage : pastels par position. Tableau de bord : nuances de l'accent.
+function couleurRang(ind, k) {
+  const o = ind.options;
+  if (enTableau()) return nuance(o.length < 2 ? 1 : .24 + .76 * k / (o.length - 1));
+  return o[k][3] || COULEURS[o.slice(0, k).filter(x => !x[3]).length % COULEURS.length];
+}
+function enTableau() { return document.documentElement.dataset.affichage === "tableau"; }
+function nuance(t) {
+  const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = h(lirePrefs().accent), f = h("#1a2759");
+  return "rgb(" + a.map((x, i) => Math.round(f[i] + (x - f[i]) * t)).join(",") + ")";
 }
 
 function tuileOption(ind, opt, k, sel, onclick) {
   const cle = ind.id + "_" + opt[0];
   return el("button", {
     class: "opt" + (sel ? " sel" : "") + (sel && etat.anim === cle ? " anim" : ""),
-    style: sel ? { "--c": COULEURS[k % COULEURS.length] } : null,
+    style: sel ? { "--c": couleurRang(ind, k) } : null,
     "aria-pressed": sel ? "true" : "false", onclick,
   }, pictogramme(ind.id, opt), el("span", { class: "lib" }, opt[1]));
 }
@@ -188,9 +199,11 @@ function vueCheckin() {
 
   const mois = etat.date.slice(0, 7);
   const nbMois = Object.keys(d).filter(k => k.startsWith(mois) && !d[k].off).length;
-  v.append(hero("Mon quotidien", e.off ? "Journée off" : accueil,
+  const tableau = enTableau();
+  if (tableau) v.append(enteteTableau(auj), resumeTableau(d, visibles, nb, nbMois, e.off ? "Journée off" : accueil));
+  else v.append(hero("Mon quotidien", e.off ? "Journée off" : accueil,
     nbMois + (nbMois > 1 ? " jours notés ce mois-ci." : " jour noté ce mois-ci.")));
-  v.append(el("div", { class: "entete navjour" },
+  if (!tableau) v.append(el("div", { class: "entete navjour" },
     el("button", { class: "btn-ic", "aria-label": "Jour précédent", onclick: () => { etat.date = ajouterJours(etat.date, -1); rendre(); } }, icone("chevron-left")),
     el("div", { class: "titre" }, el("h1", {}, libelleDate(etat.date))),
     el("button", { class: "btn-ic", "aria-label": "Jour suivant", disabled: etat.date >= auj ? "" : false,
@@ -214,7 +227,8 @@ function vueCheckin() {
 
   const zonesVisibles = visibles.filter(id => ZONES_CORPS.includes(id));
   let corpsPlace = false;
-  for (const id of visibles) {
+  if (tableau) v.append(grilleTableau(visibles, zonesVisibles, e));
+  else for (const id of visibles) {
     if (ZONES_CORPS.includes(id)) {
       if (!corpsPlace) { v.append(carteCorps(zonesVisibles, e)); corpsPlace = true; }
       continue;
@@ -242,11 +256,120 @@ function vueCheckin() {
   return v;
 }
 
+// ---------- Affichage « Tableau de bord » (accueil) ----------
+// Mêmes réponses et mêmes enregistrements que l'affichage Paysage : seule la présentation change.
+function anneau(n, allumes, taille, r, trait) {
+  const c = taille / 2, pas = 2 * Math.PI / n, jeu = Math.min(pas * .3, (trait / 2 + 2) / r);
+  const pt = a => (c + r * Math.sin(a)).toFixed(2) + " " + (c - r * Math.cos(a)).toFixed(2);
+  let s = "";
+  for (let k = 0; k < n; k++) s += '<path class="' + (k < allumes ? "plein" : "") + '" d="M' + pt(k * pas + jeu) + "A" + r + " " + r + " 0 " + (pas - 2 * jeu > Math.PI ? 1 : 0) + " 1 " + pt((k + 1) * pas - jeu) + '"/>';
+  return '<svg class="arcs" viewBox="0 0 ' + taille + " " + taille + '" stroke-width="' + trait + '" aria-hidden="true">' + s + "</svg>";
+}
+function enteteTableau(auj) {
+  const aller = n => { etat.date = ajouterJours(etat.date, n); rendre(); };
+  const relatif = etat.date >= ajouterJours(auj, -1), jour = versDate(etat.date);
+  const long = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return el("header", { class: "tete" },
+    el("div", {}, el("p", { class: "lab" }, relatif ? long : String(jour.getFullYear())), el("h1", { class: relatif ? "" : "long" }, libelleDate(etat.date))),
+    el("button", { class: "btn-ic", "aria-label": "Jour précédent", onclick: () => aller(-1) }, icone("chevron-left")),
+    el("button", { class: "btn-ic", "aria-label": "Jour suivant", disabled: etat.date >= auj ? "" : false, onclick: () => { if (etat.date < auj) aller(1); } }, icone("chevron-right")));
+}
+function resumeTableau(d, visibles, nb, nbMois, phrase) {
+  const rond = el("div", { class: "rond" });
+  rond.innerHTML = anneau(INDICATEURS.filter(i => visibles.includes(i.dans || i.id)).length || 1, nb, 138, 62, 9);
+  rond.append(el("div", {}, el("b", {}, String(nb)), el("span", { class: "lab" }, nb > 1 ? "réponses" : "réponse")));
+  const g = el("div", { class: "tuiles resume" }, el("section", { class: "carte haute" }, rond, el("p", {}, phrase)),
+    el("section", { class: "carte" + (visibles.includes("batterie") ? "" : " haute") }, el("h2", {}, "Ce mois-ci"),
+      el("p", { class: "nombre" }, el("b", {}, String(nbMois)), nbMois > 1 ? " jours notés" : " jour noté")));
+  if (visibles.includes("batterie")) {
+    const ind = indicateur("batterie"), barres = el("div", { class: "barres7" });
+    for (let j = 6; j >= 0; j--) {
+      const cle = ajouterJours(etat.date, -j), e = d[cle] || {}, k = e.off ? -1 : ind.options.findIndex(o => o[0] === e.batterie);
+      barres.append(el("div", { class: j ? "" : "jourj" }, el("i", { class: k < 0 ? "rien" : "", style: { height: k < 0 ? "5px" : (k + 1) * 11 + "px" } }), JOURS[(versDate(cle).getDay() + 6) % 7].charAt(0)));
+    }
+    g.append(el("section", { class: "carte" }, el("h2", {}, "Batterie, 7 jours"), barres));
+  }
+  return g;
+}
+function valeurTableau(ind, e) {
+  const t = e[ind.id] ? libelleOption(ind, e[ind.id]) : "Pas noté";
+  return el("p", { class: "valeur" + (e[ind.id] ? "" : " rien") + (t.length > 9 ? " long" : "") }, t);
+}
+function choixTableau(ind, e) {
+  const c = el("div", { class: "choix" });
+  ind.options.forEach((o, k) => c.append(tuileOption(ind, o, k, e[ind.id] === o[0], () => choisir(etat.date, ind.id, o[0], e[ind.id]))));
+  return c;
+}
+function carteTableau(ind, e, taille) {
+  // Carte habituelle (réponses et précisions inchangées), avec la réponse en grand et un repère visuel.
+  const c = carteIndicateur(ind, e);
+  c.classList.add("t-" + ind.id);
+  if (taille) c.classList.add(taille);
+  c.querySelector("h2").after(valeurTableau(ind, e));
+  if (ind.id === "batterie") {
+    const a = el("div", { class: "arc-bat" });
+    a.innerHTML = anneau(ind.options.length, ind.options.findIndex(o => o[0] === e.batterie) + 1, 76, 33, 8) + '<svg class="eclair" viewBox="0 0 76 76" aria-hidden="true"><path d="M41 24l-11 16h8l-3 12l11 -16h-8z"/></svg>';
+    c.prepend(a);
+  }
+  if (ind.id === "sommeil" && taille === "haute") {
+    const g = el("div", { class: "grand-pic" + (e.sommeil ? "" : " rien") });
+    g.innerHTML = DESSINS["sommeil_" + (e.sommeil || "paisible")];
+    c.querySelector(".valeur").after(g);
+  }
+  if (ind.id === "eau") {
+    const n = ind.options.findIndex(o => o[0] === e.eau);
+    c.querySelectorAll(".opt").forEach((o, k) => { if (k < n) o.classList.add("atteint"); });
+  }
+  return c;
+}
+function corpsTableau(zones, e) {
+  const figures = el("div", { class: "figures" }), lignes = el("div", { class: "lignes" });
+  for (const [nom, titre] of [["dos", "De dos"], ["face", "De face"]]) {
+    if (!zones.some(z => CORPS.zones[z][0] === nom)) continue;
+    const f = el("div", { class: "figure" });
+    f.innerHTML = CORPS.vue(nom, titre, zones, z => couleurOption(indicateur(z), e[z]), null);
+    figures.append(f);
+  }
+  for (const z of ["cervicales", "dos", "ventre"].filter(z => zones.includes(z))) {
+    const ind = indicateur(z);
+    lignes.append(el("div", {}, el("div", { class: "ligne-zone" }, el("h3", {}, ind.nom), valeurTableau(ind, e)), choixTableau(ind, e)));
+  }
+  return el("section", { class: "carte ind large t-corps" }, el("h2", {}, "Corps"), el("div", { class: "corps2" }, figures, lignes));
+}
+function grilleTableau(visibles, zones, e) {
+  const g = el("div", { class: "tuiles" }), taille = {};
+  const ids = visibles.filter(id => !ZONES_CORPS.includes(id));
+  for (const id of ids) taille[id] = TAILLES[id] || "";
+  // Pas de trou dans la grille, quels que soient l'ordre et les indicateurs masqués.
+  const simples = ids.filter(id => !taille[id]);
+  if (simples.length % 2) taille[simples[simples.length - 1]] = "large";
+  // La carte haute n'est gardée que si les autres viennent se ranger à côté (placement simulé, comme le navigateur).
+  const suite = visibles.filter((id, k) => !ZONES_CORPS.includes(id) || k === visibles.findIndex(x => ZONES_CORPS.includes(x)));
+  const pris = [[], []];
+  for (const id of suite) {
+    const t = ZONES_CORPS.includes(id) ? "large" : taille[id];
+    for (let r = 0, pose = false; !pose; r++) for (let c = 0; c < 2 && !pose; c++) {
+      const cases = t === "large" ? [[0, r], [1, r]] : t === "haute" ? [[c, r], [c, r + 1]] : [[c, r]];
+      if (cases.some(([a, b]) => pris[a][b])) continue;
+      for (const [a, b] of cases) pris[a][b] = true;
+      pose = true;
+    }
+  }
+  const lignes = Math.max(pris[0].length, pris[1].length);
+  for (let r = 0; r < lignes; r++) if (!pris[0][r] || !pris[1][r]) for (const id of ids) if (taille[id] === "haute") taille[id] = "large";
+  let corps = false;
+  for (const id of visibles) {
+    if (!ZONES_CORPS.includes(id)) g.append(carteTableau(indicateur(id), e, taille[id]));
+    else if (!corps) { g.append(corpsTableau(zones, e)); corps = true; }
+  }
+  return g;
+}
+
 // ---------- Style Paysage : en-tête, jour choisi, frise ----------
 function hero(haut, titre, suite) {
   const sombre = themeSombre();
   return el("header", { class: "hero" },
-    el("div", { class: "hero-haut" }, haut, el("button", { class: "ambiance", onclick: () => { majPrefs({ theme: sombre ? "clair" : "sombre" }); appliquerTheme(); rendre(); } }, sombre ? "Voir en clair" : "Voir en sombre")),
+    el("div", { class: "hero-haut" }, haut, enTableau() ? null : el("button", { class: "ambiance", onclick: () => { majPrefs({ theme: sombre ? "clair" : "sombre" }); appliquerTheme(); rendre(); } }, sombre ? "Voir en clair" : "Voir en sombre")),
     el("h1", { class: "grand" }, titre), suite ? el("p", { class: "suite" }, suite) : null);
 }
 function carteJour(cle, e) {
@@ -286,8 +409,8 @@ function barreRepartition(ind, jours) {
   const barre = el("div", { class: "barre" });
   const leg = el("div", { class: "legende" });
   ind.options.forEach((o, k) => {
-    if (comptes[k]) barre.append(el("span", { style: { background: COULEURS[k % COULEURS.length], flexGrow: comptes[k] } }));
-    leg.append(el("span", {}, el("i", { style: { background: COULEURS[k % COULEURS.length] } }), o[1] + " " + comptes[k]));
+    if (comptes[k]) barre.append(el("span", { style: { background: couleurRang(ind, k), flexGrow: comptes[k] } }));
+    leg.append(el("span", {}, el("i", { style: { background: couleurRang(ind, k) } }), o[1] + " " + comptes[k]));
   });
   if (!total) barre.append(el("span", { class: "rien" }, "Pas encore de réponse"));
   return el("div", { class: "bilan-ligne" }, el("div", { class: "bilan-titre" }, el("b", {}, ind.nom), el("small", {}, total + " jour" + (total > 1 ? "s" : ""))), barre, leg);
@@ -542,6 +665,13 @@ function vueReglages() {
   for (const [id, lib] of [["auto", "Auto"], ["clair", "Clair"], ["sombre", "Sombre"]])
     theme.append(el("button", { class: p.theme === id ? "sel" : "", onclick: () => { majPrefs({ theme: id }); appliquerTheme(); rendre(); } }, lib));
 
+  const affichage = el("div", { class: "segment" });
+  for (const [id, lib] of [["tableau", "Tableau de bord"], ["paysage", "Paysage"]])
+    affichage.append(el("button", { class: p.affichage === id ? "sel" : "", "aria-pressed": p.affichage === id ? "true" : "false", onclick: () => { majPrefs({ affichage: id }); appliquerTheme(); rendre(); } }, lib));
+  const accents = el("div", { class: "accents" });
+  for (const [hex, nom] of ACCENTS)
+    accents.append(el("button", { class: p.accent === hex ? "sel" : "", "aria-label": nom, "aria-pressed": p.accent === hex ? "true" : "false", style: { "--p": hex }, onclick: () => { majPrefs({ accent: hex }); appliquerTheme(); rendre(); } }));
+
   const liste = el("div", { class: "liste-ind" });
   p.ordre.forEach((id, k) => {
     const masque = p.masques.includes(id);
@@ -557,7 +687,8 @@ function vueReglages() {
   return el("div", {},
     el("div", { class: "entete" }, el("div", { class: "titre" }, el("h1", {}, "Réglages"),
       el("p", { class: "sous" }, nb + " jour" + (nb > 1 ? "s" : "") + " enregistré" + (nb > 1 ? "s" : "") + " sur cet appareil"))),
-    el("section", { class: "carte" }, el("h2", {}, "Apparence"), theme),
+    el("section", { class: "carte" }, el("h2", {}, "Apparence"), affichage,
+      el("p", { class: "petit apres" }, p.affichage === "tableau" ? "Couleur du tableau de bord" : "Thème du paysage"), p.affichage === "tableau" ? accents : theme),
     el("section", { class: "carte" }, el("h2", {}, "Indicateurs"),
       el("p", { class: "petit" }, "Ordre d'affichage et indicateurs visibles. Un indicateur masqué garde son historique. Cervicales, bas du dos et ventre sont regroupés dans la carte Corps."),
       liste),
@@ -601,20 +732,25 @@ function montrerNouveautes() {
 // ---------- Navigation ----------
 function themeSombre() {
   const t = lirePrefs().theme;
+  if (enTableau()) return true;
   return t === "sombre" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 }
 function appliquerTheme() {
   const t = lirePrefs().theme;
   if (t === "auto") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", t);
+  const p = lirePrefs(), racine = document.documentElement;
+  racine.dataset.affichage = p.affichage === "paysage" ? "paysage" : "tableau";
+  if (enTableau()) racine.style.setProperty("--a", p.accent); else racine.style.removeProperty("--a");
   const sombre = themeSombre();
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", sombre ? "#101c50" : "#8fb4e8");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", enTableau() ? "#080e21" : sombre ? "#101c50" : "#8fb4e8");
 }
 function changerVue(v) { etat.vue = v; rendre(); entrer(); window.scrollTo(0, 0); }
 // Animation d'entrée : seulement au changement d'écran, jamais à chaque réponse.
 function entrer() {
   const v = document.getElementById("vue").firstElementChild;
   [...v.children].forEach((c, k) => c.style.setProperty("--k", Math.min(k, 8)));
+  v.querySelectorAll(".tuiles>*").forEach((c, k) => c.style.setProperty("--k", Math.min(k, 8)));
   v.querySelectorAll(".jour:not(.cache)").forEach((c, k) => c.style.setProperty("--k", k));
   v.querySelectorAll(".sem").forEach((c, k) => c.style.setProperty("--k", k));
   v.classList.add("entree");

@@ -79,11 +79,12 @@ const CORPS = (() => {
   const y = { cervicales: 35, dos: 27 };
   const etats = {
     libre: v => '<circle cx="24" cy="' + v + '" r="5"/>',
+    gene: v => '<path d="M14 ' + v + 'c3.300 -5 6.700 -5 10 0s6.700 5 10 0"/>',
     tension: v => '<path d="M15.500 ' + v + "h5M17.500 " + (v - 3) + "l3 3l-3 3M32.500 " + v + "h-5M30.500 " + (v - 3) + "l-3 3l3 3M24 " + (v - 6) + "v12" + '"/>',
     douleur: v => '<circle cx="24" cy="' + v + '" r="2.600" fill="currentColor"/><path d="' + [0, 60, 120, 180, 240, 300].map(a => { const c = Math.cos((a + 30) * Math.PI / 180), s = Math.sin((a + 30) * Math.PI / 180); return "M" + (24 + 6 * c).toFixed(1) + " " + (v + 6 * s).toFixed(1) + "L" + (24 + 9 * c).toFixed(1) + " " + (v + 9 * s).toFixed(1); }).join("") + '"/>',
   };
   const svg = c => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + c + "</svg>";
-  for (const z of ["cervicales", "dos"]) for (const e in etats) DESSINS[z + "_" + e] = svg('<path class="fondz" d="' + base[z] + '"/>' + etats[e](y[z]));
+  for (const z of ["cervicales", "dos"]) for (const e in etats) if (e !== "gene" || z === "cervicales") DESSINS[z + "_" + e] = svg('<path class="fondz" d="' + base[z] + '"/>' + etats[e](y[z]));
   // Ventre : buste de profil, seule la ligne avant change.
   const profil = { gonfle: "M29 4c3 6 1 9 3 13c10 5 10 20 -2 25v3", neutre: "M29 4c3 6 2 10 2 14c4 6 4 17 -1 24v3", plat: "M29 4c3 6 1 10 1 14c0 8 0 17 0 24v3" };
   for (const k in profil) DESSINS["ventre_" + k] = svg('<path class="fondz" d="M15 4c-4 7 -3 13 0 20c2 6 -2 11 -2 21"/><path d="' + profil[k] + '"/>');

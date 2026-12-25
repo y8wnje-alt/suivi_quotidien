@@ -13,8 +13,10 @@ Check-in quotidien en ~30 s par images, non culpabilisant, pour mieux comprendre
 - V3 (19/12/2026) : style repris de l'appli « Mon cycle » : accent indigo (#4c5bd4), en-tête en dégradé avec anneau « N check-ins ce mois-ci », cartes bordées, pictogrammes au trait dans la couleur d'accent, option choisie remplie (icône blanche), puces et onglet actif sur fond teinté, police système. Thème clair et sombre. Pour changer d'accent : variables `--acc`, `--accfond`, `--soft`, `--deep`, `--degrade` en tête de `style.css`. Les images Gemini ne sont plus nécessaires.
 - V4 (24/12/2026) : style « Paysage » : montagne et lac dessinés en code (`index.html`), cartes translucides, barre d'onglets flottante, animations (coupées si le téléphone demande moins d'animations), bouton clair/sombre en haut. Calendrier : toucher un jour affiche son résumé (« Modifier » ouvre le check-in), frise des 12 dernières semaines. Carte Corps : silhouettes de dos et de face. Couleurs : variables du bloc « Style « Paysage » » dans `style.css`. Remplace l'en-tête à anneau de la V3.
 - Anti-culpabilité : pas de rouge, pas de score, pas de série cassée (« N check-ins ce mois-ci »), bouton « Journée off », jour vide = neutre.
+- V5 (25/12/2026) : deux affichages au choix dans Réglages > Apparence. « Tableau de bord » (par défaut) : fond bleu nuit, un seul accent (turquoise, abricot, lilas ou citron vert), cartes de tailles variées, anneaux et barres, animations de 200 ms, polices Barlow. « Paysage » : V4 inchangée, claire ou sombre. Mêmes données et mêmes calculs. Cervicales : réponse « Gêne » (`gene`) ajoutée entre Libre et Tension.
 
 ## Fichiers
+- `polices/` : Barlow et Barlow Condensed (licence libre OFL, `OFL.txt`), incluses pour le mode hors connexion.
 - `config.js` : indicateurs et options, couleurs, zones du corps, mosaïque, précisions sport, étiquettes, résultats analysés par « Ce que je remarque », phrases d'accueil.
 - `dessins.js` : dessins au trait, silhouettes de la carte Corps (`CORPS`) et vignettes cervicales / bas du dos / ventre.
 - `app.js` : logique (check-in, calendrier, remarques, réglages/export).
@@ -35,7 +37,7 @@ Dépose dans `images/` des PNG carrés (fond transparent ou uni, ~256 px) nommé
 - **Nourriture** : `nourriture_leger.png` (Léger), `nourriture_equilibre.png` (Équilibré), `nourriture_plaisir.png` (Plaisir), `nourriture_festif.png` (Festif)
 - **Eau** : `eau_moins_1l.png` (< 1 L), `eau_1l_1l5.png` (1 à 1,5 L), `eau_1l5_2l.png` (1,5 à 2 L), `eau_plus_2l.png` (> 2 L)
 - **Ventre** : `ventre_gonfle.png` (Gonflé), `ventre_neutre.png` (Neutre), `ventre_plat.png` (Plat)
-- **Cervicales** : `cervicales_libre.png` (Libre), `cervicales_tension.png` (Tension), `cervicales_douleur.png` (Douleur)
+- **Cervicales** : `cervicales_libre.png` (Libre), `cervicales_gene.png` (Gêne), `cervicales_tension.png` (Tension), `cervicales_douleur.png` (Douleur)
 - **Bas du dos** : `dos_libre.png` (Libre), `dos_tension.png` (Tension), `dos_douleur.png` (Douleur)
 - **Exercices kiné** : `kine_non.png` (Pas aujourd'hui), `kine_fait.png` (Fait)
 - **Anti-inflammatoire** : `anti_inflammatoire_aucun.png` (Aucun), `anti_inflammatoire_pris.png` (Pris)
