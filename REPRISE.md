@@ -1,5 +1,5 @@
 # Reprise : Mon quotidien (suivi_quotidien)
-Mise à jour : 25/12/2026
+Mise à jour : 30/12/2026
 
 ## Objectif
 Application web installable (PWA) de check-in quotidien en 30 s environ, par images, non culpabilisante. Usage personnel, sur téléphone Android.
@@ -21,6 +21,8 @@ Application web installable (PWA) de check-in quotidien en 30 s environ, par ima
 - Mise à jour notable : ajouter une entrée en tête de `NOUVEAUTES` (`config.js`), avec un id jamais utilisé.
 
 ## État actuel
+- 30/12/2026 : `sw.js` ne supprime plus que ses propres caches (`sq-v…`). Avant, chaque mise à jour effaçait la copie hors connexion des autres applications de y8wnje-alt.github.io. Vérifié par simulation. À publier avec `publier.bat`.
+- V5 : `sw.js` est passé en `sq-v6` le 25/12/2026, donc `publier.bat` a été lancé. Mise en ligne non vérifiée.
 - V5 : faite et testée le 25/12/2026 (Chrome sans écran, données fictives) : mise à jour depuis la V4 avec données et réglages conservés, paysage identique hors « Gêne », remarques identiques, saisie, bascule, hors connexion, export CSV. À publier avec `publier.bat`. Non vérifié : rendu et fluidité sur le téléphone.
 - Les points ci-dessous concernent la V4.
 - Fait et vérifié (Chrome sans écran, 393 x 851, 51 jours fictifs) : mise à jour depuis la version précédente avec données identiques et réglages conservés, « Quoi de neuf », saisie, « Comme hier », résumé d'un jour, bascule clair/sombre, exports JSON et CSV, mode hors connexion. Aucune erreur.
@@ -55,5 +57,5 @@ Dossier : `C:\Applications\suivi_quotidien`
 - La carte « Corps » suit l'ordre choisi dans Réglages : le ventre peut s'afficher avant les cervicales.
 
 ## Prochaine étape
-Publier la V5 avec `publier.bat`, puis vérifier les deux affichages sur le téléphone. Ensuite, vérifications restées ouvertes de la V4 :
+Lancer `publier.bat` (correction du 30/12/2026), puis vérifier les deux affichages sur le téléphone. Ensuite, vérifications restées ouvertes de la V4 :
 Ouvrir l'application sur le téléphone, vérifier que « Quoi de neuf » annonce le nouveau visuel et que l'historique est présent, puis noter si le défilement est fluide.
